@@ -6,19 +6,17 @@ const servidor = 'http://10.106.76.18:8080';
 
 Future<void> salvarAtividade(String dia, String atividade) async {
   final resposta = await http.post(
-    Uri.parse('$servidor/cadastro.php'),
-    headers: {'Content-Type': 'application/json; charset=UTF-8'},
-    body: jsonEncode({'dia': dia, 'atividade': atividade}),
+    Uri.parse('$servidor/salva_atividade.php'),
+    body: {'dia': dia, 'atividade': atividade},
   );
-  if (resposta.statusCode != 200 && resposta.statusCode != 201) {
+  if (resposta.statusCode != 200) {
     throw Exception('Falha ao salvar atividade.');
   }
 }
 
 Future<List<Atividade>> buscaAtividades(String mes) async {
   final resposta = await http.get(
-    Uri.parse('$servidor/listar.php?mes=$mes'),
-    headers: {'Accept': 'application/json'},
+    Uri.parse('$servidor/lista_atividades.php?mes=$mes'),
   );
   if (resposta.statusCode == 200) {
     final lista = jsonDecode(resposta.body) as List;
