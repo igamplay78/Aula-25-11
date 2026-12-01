@@ -4,6 +4,18 @@ import 'atividade.dart';
 
 const servidor = 'http://10.106.76.18:8080';
 
+String? converteDia(String texto) {
+  final partes = texto.split('/');
+  if (partes.length != 3) return null;
+  final dia = int.tryParse(partes[0]);
+  final mes = int.tryParse(partes[1]);
+  final ano = int.tryParse(partes[2]);
+  if (dia == null || mes == null || ano == null) return null;
+  final data = DateTime(ano, mes, dia);
+  if (data.day != dia || data.month != mes) return null;
+  return '$ano-${mes.toString().padLeft(2, '0')}-${dia.toString().padLeft(2, '0')}';
+}
+
 Future<void> salvarAtividade(String dia, String atividade) async {
   final resposta = await http.post(
     Uri.parse('$servidor/salva_atividade.php'),

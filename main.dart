@@ -30,6 +30,7 @@ class _PrincipalState extends State<Principal> {
   final meses = <String>[];
   late String mesSelecionado;
   Future<List<Atividade>>? atividadesFuturo;
+  String mensagem = '';
 
   @override
   void initState() {
@@ -67,7 +68,7 @@ class _PrincipalState extends State<Principal> {
               padding: const EdgeInsets.all(8.0),
               child: TextField(
                 controller: controlaDia,
-                decoration: const InputDecoration(hintText: 'Dia (AAAA-MM-DD)'),
+                decoration: const InputDecoration(hintText: 'Dia (DD/MM/AAAA)'),
               ),
             ),
             Padding(
@@ -79,14 +80,26 @@ class _PrincipalState extends State<Principal> {
             ),
             ElevatedButton(
               onPressed: () async {
-                await salvarAtividade(
-                    controlaDia.text, controlaAtividade.text);
-                controlaDia.clear();
-                controlaAtividade.clear();
+                final dia = converteDia(controlaDia.text);
+                if (dia == null || controlaAtividade.text.isEmpty) {
+                  setState(() {
+                    mensagem = 'Digite o dia (DD/MM/AAAA) e a atividade.';
+                  });
+                  return;
+                }
+                try {
+                  await salvarAtividade(dia, controlaAtividade.text);
+                  controlaDia.clear();
+                  controlaAtividade.clear();
+                  mensagem = 'Atividade salva!';
+                } catch (e) {
+                  mensagem = 'Erro ao salvar atividade.';
+                }
                 recarrega();
               },
               child: const Text('Salvar'),
             ),
+            Text(mensagem),
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: DropdownButton<String>(
